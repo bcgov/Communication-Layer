@@ -20,11 +20,13 @@ async function loadPortalIntegratedForm(req, res) {
     const targetApp = appConfig[rawHost];
     
     if(!targetApp) {
+        logger.error(`Unknown Origin Server: ${rawHost}`);
         return res.status(400).send({ error: getErrorMessage("UNKNOWN_ORIGIN_SERVER") });
     }     
     const formJson = await getSavedFormFromPortal(targetApp,token); 
 
     if(!formJson) {
+        logger.error(`Saved Json not found: ${token}`);
         return res.status(400).send({ error: getErrorMessage("FORM_NOT_FOUND", { templateId: template_id }) });
     }  
     //the formJson is a base64 string . Converting to json here.  

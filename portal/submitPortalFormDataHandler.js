@@ -30,6 +30,7 @@ async function submitForPortalAction(req, res) {
     const interfaceMethod = req.body?.type || "POST";
     
     if (!interfaceHost || !submitPath) {
+      logger.error(`Missing interface host/endpoints in appConfig`);
       return res
         .status(500)
         .send({ error: getErrorMessage("PORTAL_CONFIG_NOT_FOUND") || "Missing interface host/endpoints in appConfig" });
@@ -60,6 +61,7 @@ async function submitForPortalAction(req, res) {
 
     if (!submitResp.ok) {
       const text = await submitResp.text();
+      logger.error(`Submit failed: ${submitResp.status} ${text}`);
       return res
         .status(502)
         .send({ error: `Submit failed: ${submitResp.status} ${text}` });

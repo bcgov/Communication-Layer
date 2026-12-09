@@ -61,6 +61,7 @@ async function saveForPortalAction(req, res) {
 
     if (!response.ok) {
       const text = await response.text();
+      logger.error(`Endpoint error: ${response.status} ${text}`);
       return res
         .status(400)
         .send({ error: getErrorMessage("ERROR_IN_EXECUTING_ACTION") || `Endpoint error: ${response.status} ${text}` });

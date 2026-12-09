@@ -22,11 +22,13 @@ async function generatePortalIntegratedTemplate(req, res) {
     const targetApp = appConfig[rawHost];
     
     if(!targetApp) {
+        logger.error(`Unknown Origin Server: ${rawHost}`);
         return res.status(400).send({ error: getErrorMessage("UNKNOWN_ORIGIN_SERVER") });
     }     
     const paramsFromPortal = await getParametersFromPortal(targetApp,token,userId);      
 
     if(!paramsFromPortal) {
+        logger.error(`Params not found: ${token}`);
         return res.status(400).send({ error: getErrorMessage("PARAMS_NOT_FOUND") });
     } 
     params = { ...params, ...paramsFromPortal,...targetApp };    
@@ -40,6 +42,7 @@ async function generatePortalIntegratedTemplate(req, res) {
       });
     }
     else {
+      logger.error(`Form not found`);
       res.status(400)
         .send({ error: getErrorMessage("FORM_NOT_FOUND", { templateId: template_id }) });
     }
@@ -59,13 +62,10 @@ async function constructFormJson(params) {
   if (!formDefinition || formDefinition === null) {
     return null;
   }
-
-  //TODO- populate databinding
+ 
   const formData = await populateDatabindings(formDefinition, params, true);
-
-
   //below , use formData as the data with databound value 
-  //todo - ends here
+  
   const fullJSON = {
     data: formData || {},
     form_definition: formDefinition || {}, // Providing default empty object if missing
