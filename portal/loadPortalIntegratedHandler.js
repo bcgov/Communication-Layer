@@ -4,6 +4,7 @@ const getFormFromFormTemplate = require("../formRepoHandler.js");
 const { getErrorMessage } = require("../errorHandling/errorHandler.js");
 const appConfig = require('../appConfig.js');
 const {getSavedFormFromPortal} = require("./loadPortalDataHandler.js");
+const logger = require('../helper/logger');
 
 async function loadPortalIntegratedForm(req, res) { 
   try {
@@ -19,11 +20,13 @@ async function loadPortalIntegratedForm(req, res) {
     const targetApp = appConfig[rawHost];
     
     if(!targetApp) {
+        logger.error(`Unknown Origin Server: ${rawHost}`);
         return res.status(400).send({ error: getErrorMessage("UNKNOWN_ORIGIN_SERVER") });
     }     
     const formJson = await getSavedFormFromPortal(targetApp,token); 
 
     if(!formJson) {
+        logger.error(`Saved Json not found: ${token}`);
         return res.status(400).send({ error: getErrorMessage("FORM_NOT_FOUND", { templateId: template_id }) });
     }  
     //the formJson is a base64 string . Converting to json here.  
@@ -32,7 +35,7 @@ async function loadPortalIntegratedForm(req, res) {
     res.status(200).send(data);    
     
   } catch (error) { 
-    console.error(`Error generating the form:`, error);
+    logger.error(`Error generating the form: ${error}`);
     
     return res
       .status(400)

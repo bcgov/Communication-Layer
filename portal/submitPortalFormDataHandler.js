@@ -1,6 +1,7 @@
 const appConfig = require('../appConfig.js');
 const { getErrorMessage } = require("../errorHandling/errorHandler.js");
 const buildPortalAuthHeader = require('./authHandler.js');
+const logger = require('../helper/logger');
 
 async function submitForPortalAction(req, res) {
   const { tokenId } = req.body;
@@ -29,6 +30,7 @@ async function submitForPortalAction(req, res) {
     const interfaceMethod = req.body?.type || "POST";
     
     if (!interfaceHost || !submitPath) {
+      logger.error(`Missing interface host/endpoints in appConfig`);
       return res
         .status(500)
         .send({ error: getErrorMessage("PORTAL_CONFIG_NOT_FOUND") || "Missing interface host/endpoints in appConfig" });
@@ -36,7 +38,7 @@ async function submitForPortalAction(req, res) {
 
     const submitUrl =  interfaceHost+submitPath;
 
-    console.log("SUBMIT URL",submitUrl);
+    logger.debug(`SUBMIT URL ${submitUrl}`);
 
     const headers = {
       'Content-Type': 'application/json',
@@ -55,10 +57,11 @@ async function submitForPortalAction(req, res) {
       body: JSON.stringify(savePayload) 
     });
 
-    console.log("SUBMIT RESPONSE",submitResp);
+    logger.debug(`SUBMIT RESPONSE  ${submitResp}`);
 
     if (!submitResp.ok) {
       const text = await submitResp.text();
+      logger.error(`Submit failed: ${submitResp.status} ${text}`);
       return res
         .status(502)
         .send({ error: `Submit failed: ${submitResp.status} ${text}` });
@@ -66,7 +69,7 @@ async function submitForPortalAction(req, res) {
 
     return res.json({ status: 'success' });
   } catch (err) {
-    console.error('submitNETPortal error:', err);
+    logger.error(`submitNETPortal error: ${err}`);
     return res
       .status(500)
       .send({ error: getErrorMessage("ERROR_IN_EXECUTING_ACTION") || (err?.message || 'Unhandled error') });
